@@ -22,7 +22,7 @@ P2P marketplace na úložný prostor („Airbnb na sklepy“): lidé nabízejí 
 - `seed.sql` + `npm run db:seed` – 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace
 - `tests/` – `node --test`
 
-Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@ulozny-prostor-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`.
+Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@ulozny-prostor-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`. Kdo zatím nic nenabízí ani nepoptává, dostane po přihlášení ukázkový vlastní inzerát se žádostí od souseda a jednu vlastní žádost (`lib/demo-data.ts`).
 
 ## Spuštění
 

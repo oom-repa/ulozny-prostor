@@ -1,12 +1,19 @@
 import { eq } from "drizzle-orm";
 import { currentUser, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ensureDemoData } from "@/lib/demo-data";
 import { profiles } from "@/lib/schema";
 
 // Profil vzniká sám při první návštěvě přihlášeného uživatele (jméno a e-mail z registrace).
 // Telefon si doplní na stránce Profil; kontakty vidí jen druhá strana přijaté rezervace.
 
 async function ensureProfile(user: { id: string; name: string; email: string }) {
+  const profile = await ensureProfileRow(user);
+  await ensureDemoData(user.id); // novému uživateli ukázkový inzerát a žádosti
+  return profile;
+}
+
+async function ensureProfileRow(user: { id: string; name: string; email: string }) {
   const [profile] = await db().select().from(profiles).where(eq(profiles.userId, user.id));
   if (profile) return profile;
   const [created] = await db()
