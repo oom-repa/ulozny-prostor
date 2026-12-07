@@ -1,8 +1,55 @@
 # Úložný prostor
 
-P2P marketplace na úložný prostor („Airbnb na sklepy“): lidé nabízejí volný sklep, garáž nebo půdu, jiní hledají, kam uskladnit pneumatiky, krabice či kolo. Appka řeší inzerci, hledání a domluvu rezervace; platba, smlouva a klíče jsou offline mezi stranami. Zadání: [Trello karta](https://trello.com/c/sD3Rz5i4).
+P2P marketplace na úložný prostor („Airbnb na sklepy“): lidé nabízejí volný sklep, garáž nebo půdu, jiní hledají, kam uskladnit pneumatiky, krabice či kolo. Appka řeší inzerci, hledání a domluvu rezervace; platba, smlouva a klíče jsou offline mezi stranami.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres (Frankfurt) + Drizzle (jen query builder), Neon Auth (Managed Better Auth, e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL). Hosting Vercel (`fra1`), `Dockerfile` jako záložní cesta.
+
+## Kontext
+
+Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.
+
+### Problém
+Lidé mají volný sklep, garáž nebo půdu; jiní potřebují uskladnit pneumatiky, krabice nebo kolo. Sklady k pronájmu jsou drahé a inzeráty na bazarech jsou bez důvěry.
+
+### Pro koho
+Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
+
+### Co má appka dělat
+- Inzerát: typ (sklep, garáž, půda, místnost, venkovní stání), plocha, město a část, cena za měsíc, 1–5 fotek, vlastnosti (suché, vytápěné, uzamykatelné, přístup nonstop, přízemí nebo výtah, elektřina, hlídané), co se nesmí skladovat, dostupné od, stav.
+- Hledání: město a část, typ, plocha, cena, vlastnosti; řazení podle ceny a ceny za metr, která se počítá sama.
+- Žádost je jádro: co chci uskladnit, odhad objemu, od kdy, na jak dlouho, zpráva. Vlastník přijme nebo odmítne.
+- Přesná adresa a kontakty se odkryjí až po přijetí žádosti.
+- Rezervace ve stavech domluveno, uskladněno, ukončeno; prostor má nejvýš jednu aktivní rezervaci a během ní je obsazený.
+- Přehledy „moje prostory“ a „moje uskladněné věci“ s cenou a daty.
+- Důvěra: počet úspěšných rezervací na profilu, po ukončení oboustranné hodnocení palcem a komentářem.
+- Všude viditelná věta, že platbu a předání si strany domlouvají samy a provozovatel za věci neručí.
+
+### Co záměrně není v rozsahu
+- Platby a úschova peněz, smlouvy, pojištění, mapa, chat, dostupnost po dnech, AI.
+
+### Hotovo, když
+1. Vlastník zveřejní sklep s fotkami; adresa není veřejně vidět.
+2. Zájemce najde prostor filtrem a pošle žádost, vlastník přijme a oběma se ukážou kontakty a adresa.
+3. Rezervace projde stavy a inzerát se po ukončení vrátí mezi aktivní.
+4. Přehledy ukazují měsíční cenu a historii.
+
+### Kde je potenciál a co má prototyp ověřit
+- V zahraničí ověřený model (Neighbor, Stashbee). Ekonomiku drží dlouhé pobyty: nízký odchod zákazníků a opakovaná provize bez nové akvizice.
+- V Česku to vážně nikdo nedělá, ale strop je nízký. Musí to být výrazně levnější než sklady k pronájmu.
+- Nejlevnější test je bez platformy: nabídnout pár vlastních prostor inzerátem a změřit zájem a cenu. Platformu stavět, až když přímý pronájem ukáže hlad.
+- Před ostrým provozem je potřeba pojišťovací partner a vzorová smlouva.
+- Možné rozšíření: parkování.
+
+### Rizika a hranice
+- Důvěra: co když věci zmizí nebo zvlhnou. Jeden průšvih důvěru zabije.
+- Právně ošklivé případy, hlavně když nájemce nevyklidí.
+- Studený start na straně nabídky.
+
+### Zásady pro prototyp
+- Řeší se hlavní průchod, ne okrajové stavy. Appka má vypadat jako hotový produkt, uvnitř zůstat jednoduchá.
+- Nemusí být v produkční kvalitě, ale musí jít snadno hlásit a rychle opravovat chyby.
+- Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
+- Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
 ## Jak to funguje
 
