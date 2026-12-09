@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
 import { alias, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { DEMO_DOMAIN } from "@/lib/demo-account";
 import { db } from "@/lib/db";
 import { bookingRequests, bookings, profiles, reviews, spacePhotos, spaces } from "@/lib/schema";
 import type { SearchFilters } from "@/lib/spaces";
@@ -228,4 +229,62 @@ export async function getBookingForParty(id: string, userId: string) {
   if (!row) return null;
   const bookingReviews = await db().select().from(reviews).where(eq(reviews.bookingId, id));
   return { ...row, reviews: bookingReviews };
+}
+
+// --- Administrace (provozovatel) ---
+
+const spaceOwner = alias(profiles, "space_owner");
+const DEMO_EMAIL_LIKE = `%${DEMO_DOMAIN}`;
+
+/**
+ * Přehled pro provozovatele: inzeráty, žádosti a rezervace, bez adres a kontaktů.
+ * `demoOnly` (demo účet provozovatele, přístup je veřejný): jen řádky, kde jsou všechny strany demo účty,
+ * aby nikdo přes demo neviděl žádosti a rezervace skutečných uživatelů.
+ */
+export async function getAdminOverview(demoOnly: boolean) {
+  const demo = (email: AnyPgColumn) => (demoOnly ? sql`${email} LIKE ${DEMO_EMAIL_LIKE}` : sql`true`);
+
+  const users = await db()
+    .select({ count: count() })
+    .from(profiles)
+    .where(demo(profiles.email));
+
+  const allSpaces = await db()
+    .select({ ...publicColumns, ownerName: owner.name, createdAt: spaces.createdAt })
+    .from(spaces)
+    .innerJoin(owner, eq(owner.userId, spaces.ownerId))
+    .where(demo(owner.email))
+    .orderBy(desc(spaces.createdAt));
+
+  const requests = await db()
+    .select({
+      id: bookingRequests.id,
+      status: bookingRequests.status,
+      whatText: bookingRequests.whatText,
+      fromDate: bookingRequests.fromDate,
+      createdAt: bookingRequests.createdAt,
+      spaceId: spaces.id,
+      spaceType: spaces.type,
+      areaM2: spaces.areaM2,
+      city: spaces.city,
+      requesterName: requester.name,
+      ownerName: spaceOwner.name,
+    })
+    .from(bookingRequests)
+    .innerJoin(spaces, eq(spaces.id, bookingRequests.spaceId))
+    .innerJoin(requester, eq(requester.userId, bookingRequests.requesterId))
+    .innerJoin(spaceOwner, eq(spaceOwner.userId, spaces.ownerId))
+    .where(and(demo(requester.email), demo(spaceOwner.email)))
+    .orderBy(desc(bookingRequests.createdAt));
+
+  const allBookings = await db()
+    .select({ ...bookingColumns, ownerName: owner.name, renterName: renter.name })
+    .from(bookings)
+    .innerJoin(spaces, eq(spaces.id, bookings.spaceId))
+    .innerJoin(owner, eq(owner.userId, bookings.ownerId))
+    .innerJoin(renter, eq(renter.userId, bookings.renterId))
+    .where(and(demo(owner.email), demo(renter.email)))
+    .orderBy(desc(bookings.createdAt));
+
+  return { users: users[0].count, spaces: allSpaces, requests, bookings: allBookings };
 }

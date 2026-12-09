@@ -4,6 +4,7 @@ import { Disclaimer } from "@/components/disclaimer";
 import { FeedbackButton } from "@/components/feedback";
 import { SignOutButton } from "@/components/sign-out-button";
 import { currentProfile } from "@/lib/access";
+import { isOperatorEmail } from "@/lib/operator";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -29,6 +30,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <>
                 <Link href="/moje-prostory">Moje prostory</Link>
                 <Link href="/moje-veci">Moje uskladněné věci</Link>
+                {isOperatorEmail(profile.email, process.env.OPERATOR_EMAILS) && (
+                  <Link href="/administrace" className="font-semibold text-amber-800">
+                    Administrace
+                  </Link>
+                )}
               </>
             )}
             <span className="ml-auto flex gap-3">
