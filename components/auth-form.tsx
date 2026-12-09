@@ -5,13 +5,6 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { DEMO_ACCOUNTS, DEMO_LOGIN } from "@/lib/demo-account";
 
-/** Kam demo účet po přihlášení pošleme, ať hned vidí svou roli. */
-const DEMO_START: Record<string, string> = {
-  "demo-vlastnik": "/moje-prostory",
-  "demo-zajemce": "/moje-veci",
-  [DEMO_LOGIN]: "/administrace",
-};
-
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -51,7 +44,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         type={mode === "sign-up" ? "email" : "text"}
         inputMode="email"
         autoCapitalize="none"
-        placeholder="E-mail"
+        placeholder={mode === "sign-up" ? "E-mail" : "E-mail nebo demo1"}
         required
         className="input"
       />
@@ -79,18 +72,20 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       {mode === "sign-in" && (
         <section className="mt-6 space-y-2 border-t border-stone-200 pt-4">
           <h2 className="font-semibold">Vyzkoušet bez registrace</h2>
-          <p className="text-sm text-slate-500">Každá role má vlastní demo účet s fiktivními daty, heslo je vždy demo.</p>
+          <p className="text-sm text-slate-500">
+            Každá role má vlastní demo účet s fiktivními daty: {DEMO_ACCOUNTS.map((a) => `${a.login} – ${a.role.toLowerCase()}`).join(", ")}. Heslo je vždy demo.
+          </p>
           {DEMO_ACCOUNTS.map((account) => (
             <button
               key={account.login}
               type="button"
               disabled={pending}
-              onClick={() => run(account.login, DEMO_LOGIN, "", DEMO_START[account.login])}
+              onClick={() => run(account.login, DEMO_LOGIN, "", account.start)}
               className="btn w-full text-left"
             >
               Vyzkoušet jako {account.role.toLowerCase()}
               <span className="block text-xs font-normal text-slate-500">
-                {account.login} / demo · {account.description}
+                {account.login} – {account.role.toLowerCase()} · {account.description}
               </span>
             </button>
           ))}

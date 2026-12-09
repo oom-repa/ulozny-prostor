@@ -1,7 +1,6 @@
 -- Fiktivní ukázková data: 10 prostorů ve 3 městech + 1 běžící rezervace, k tomu demo účty
--- vlastníka a zájemce (druhý blok). Předpoklad: v appce jsou zaregistrované účty
--- demo@ (provozovatel), soused@, vlastnik@ a zajemce@ulozny-prostor-demo.cz, všechny s heslem z DEMO_PASSWORD.
--- Spouští se: npm run db:seed (nebo Neon SQL editor); oba bloky jsou idempotentní.
+-- vlastníka a zájemce (druhý blok). Účty demo@ (provozovatel), soused@, vlastnik@ a zajemce@ulozny-prostor-demo.cz
+-- zakládá scripts/seed.mjs (lib/demo-users.mjs) těsně předtím. Běží samo při produkčním buildu; oba bloky jsou idempotentní.
 DO $$
 DECLARE
   demo text := (SELECT id::text FROM neon_auth."user" WHERE email = 'demo@ulozny-prostor-demo.cz');
@@ -9,7 +8,8 @@ DECLARE
   garage uuid;
 BEGIN
   IF demo IS NULL OR soused IS NULL THEN
-    RAISE EXCEPTION 'Nejdřív zaregistrujte demo@ a soused@ulozny-prostor-demo.cz';
+    RAISE NOTICE 'seed: chybí demo@ nebo soused@ulozny-prostor-demo.cz (DEMO_PASSWORD?), přeskočeno';
+    RETURN;
   END IF;
   IF EXISTS (SELECT 1 FROM spaces WHERE owner_id IN (demo, soused)) THEN
     RAISE NOTICE 'seed: data už existují';
@@ -53,7 +53,7 @@ DECLARE
   req uuid;
 BEGIN
   IF soused IS NULL OR vlastnik IS NULL OR zajemce IS NULL THEN
-    RAISE NOTICE 'seed: demo účty rolí přeskočeny – nejdřív zaregistrujte soused@, vlastnik@ a zajemce@ulozny-prostor-demo.cz';
+    RAISE NOTICE 'seed: demo účty rolí přeskočeny – chybí soused@, vlastnik@ nebo zajemce@ulozny-prostor-demo.cz';
     RETURN;
   END IF;
   IF EXISTS (SELECT 1 FROM spaces WHERE owner_id = vlastnik AND exact_address LIKE 'Demonstrační 5,%') THEN

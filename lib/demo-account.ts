@@ -1,31 +1,39 @@
 /**
- * Demo účty pro každou roli, všechny s heslem „demo“. Neon Auth chce e-mail a heslo aspoň
- * 8 znaků, proto server (app/api/auth/[...path]/route.ts) přihlašovací jméno přeloží na
- * skutečný demo účet s fiktivními daty. Heslo demo účtů je jen v env `DEMO_PASSWORD`, v kódu není.
+ * Demo účty pro každou roli: přihlašovací jméno `demo1`…`demo3`, heslo vždy „demo“. Neon Auth chce
+ * e-mail a heslo aspoň 8 znaků, proto server (app/api/auth/[...path]/route.ts) jméno přeloží na
+ * skrytý technický e-mail a heslo z env `DEMO_PASSWORD`. Účty zakládá lib/demo-users.mjs samo.
+ * Bez importů ze serveru: soubor používá i přihlašovací formulář v prohlížeči.
  */
+/** Doména technických e-mailů demo účtů (stejná v lib/demo-users.mjs, hlídá test). */
 export const DEMO_DOMAIN = "@ulozny-prostor-demo.cz";
+/** Heslo, které demo uživatel zadává. */
 export const DEMO_LOGIN = "demo";
 /** Provozovatel (administrace). */
 export const DEMO_EMAIL = `demo${DEMO_DOMAIN}`;
+/** Původní přihlášení `demo` / `demo` – alias provozovatele, na stránce se už neukazuje. */
+export const DEMO_LEGACY_LOGIN = "demo";
 
 export const DEMO_ACCOUNTS = [
   {
-    login: "demo-vlastnik",
+    login: "demo1",
+    email: `zajemce${DEMO_DOMAIN}`,
+    role: "Zájemce",
+    description: "hledá, kam uskladnit věci; má přijatou žádost a vidí kontakty",
+    start: "/moje-veci",
+  },
+  {
+    login: "demo2",
     email: `vlastnik${DEMO_DOMAIN}`,
     role: "Vlastník",
     description: "nabízí dva prostory a čeká na něj žádost",
+    start: "/moje-prostory",
   },
   {
-    login: "demo-zajemce",
-    email: `zajemce${DEMO_DOMAIN}`,
-    role: "Zájemce",
-    description: "má přijatou žádost a vidí kontakty",
-  },
-  {
-    login: DEMO_LOGIN,
+    login: "demo3",
     email: DEMO_EMAIL,
     role: "Provozovatel",
     description: "administrace: inzeráty, žádosti a rezervace",
+    start: "/administrace",
   },
 ] as const;
 
@@ -36,9 +44,16 @@ export const isDemoEmail = (email: string) => email.trim().toLowerCase().endsWit
 export const demoAccountByEmail = (email: string) =>
   DEMO_ACCOUNTS.find((account) => account.email === email.trim().toLowerCase());
 
-/** `demo-…` / `demo` → e-mail demo účtu a `demoPassword`; bez `demoPassword` nebo jinak beze změny. */
+/** Demo účet podle přihlašovacího jména (`demo1`…, alias `demo`), nebo undefined. */
+export function demoAccountByLogin(login: string) {
+  const name = login.trim().toLowerCase();
+  if (name === DEMO_LEGACY_LOGIN) return DEMO_ACCOUNTS.find((a) => a.email === DEMO_EMAIL);
+  return DEMO_ACCOUNTS.find((a) => a.login === name);
+}
+
+/** `demoN` / `demo` + heslo „demo“ → e-mail demo účtu a `demoPassword`; bez `demoPassword` nebo jinak beze změny. */
 export function resolveDemoLogin(email: string, password: string, demoPassword: string | undefined) {
-  const account = DEMO_ACCOUNTS.find((a) => a.login === email.trim().toLowerCase());
+  const account = demoAccountByLogin(email);
   if (demoPassword && account && password === DEMO_LOGIN) {
     return { email: account.email, password: demoPassword };
   }

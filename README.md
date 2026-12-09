@@ -64,18 +64,20 @@ Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
 ## Struktura
 
 - `app/` – stránky, server actions (`app/actions.ts`), `app/api/health`
-- `lib/` – `spaces.ts` (číselníky, cena/m², filtry; čistá logika), `queries.ts` (čtení), `access.ts` (profil přihlášeného), `demo-account.ts` (demo účty rolí), `operator.ts` (kdo smí do administrace), `storage.ts` (S3), `schema.ts` (zrcadlí migrace)
+- `lib/` – `spaces.ts` (číselníky, cena/m², filtry; čistá logika), `queries.ts` (čtení), `access.ts` (profil přihlášeného), `demo-account.ts` (demo přihlášení rolí), `demo-users.mjs` (zakládání demo účtů), `operator.ts` (kdo smí do administrace), `storage.ts` (S3), `schema.ts` (zrcadlí migrace)
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); nasazenou migraci needitovat, přidat novou
-- `seed.sql` + `npm run db:seed` – 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace, data demo účtů vlastníka a zájemce
+- `lib/demo-users.mjs` + `scripts/seed.mjs` + `seed.sql` – demo účty v Neon Auth, 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace, data demo účtů vlastníka a zájemce; běží samo při produkčním buildu (lokálně `npm run db:seed`)
 - `tests/` – `node --test`
 
-Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, heslo je vždy `demo`. Server jméno přeloží na demo účet s fiktivními daty (`lib/demo-account.ts`); heslo všech demo účtů je v env `DEMO_PASSWORD`.
+Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně jméno `demo1`–`demo3` a heslo `demo`. Server jméno přeloží na skrytý technický e-mail demo účtu a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`); e-maily uživatel nevidí ani nezadává. Původní `demo` / `demo` funguje dál jako alias provozovatele.
 
-| Jméno | Účet | Role a data (`seed.sql`) |
+| Jméno | Role | Data (`seed.sql`) |
 |---|---|---|
-| `demo-vlastnik` | `vlastnik@ulozny-prostor-demo.cz` | vlastník: dva inzeráty, o sklep žádá soused |
-| `demo-zajemce` | `zajemce@ulozny-prostor-demo.cz` | zájemce: přijatá žádost (rezervace „domluveno“ s adresou a kontakty) |
-| `demo` | `demo@ulozny-prostor-demo.cz` | provozovatel: `/administrace` |
+| `demo1` | zájemce | přijatá žádost (rezervace „domluveno“ s adresou a kontakty) |
+| `demo2` | vlastník | dva inzeráty, o sklep žádá soused |
+| `demo3` | provozovatel | `/administrace` |
+
+**Demo účty vznikají samy**, bez registrace a ručního seedu (`lib/demo-users.mjs`): uživatel se zapíše přímo do schématu `neon_auth` (Managed Better Auth) s ověřeným e-mailem a účtem `credential` s hashem `DEMO_PASSWORD` ve formátu Better Auth (scrypt, `<salt>:<klíč>`). Děje se to (a) při produkčním buildu (`vercel-build`: migrace → `scripts/seed.mjs` → `next build`), kde se hned potom nahraje i `seed.sql`, a (b) jako pojistka při demo přihlášení, které selže (chybějící účet nebo změněné `DEMO_PASSWORD`). Obojí je idempotentní; chyba seedu build nezastaví.
 
 Role demo účtu je pevná (podle e-mailu), v appce se nemění. **Administrace** (`/administrace`) je jen pro čtení: přehled uživatelů, inzerátů, žádostí a rezervací bez adres a kontaktů. Smí do ní demo provozovatel (vidí jen data demo účtů) a e-maily z env `OPERATOR_EMAILS` (vidí vše). Ostatní uživatelé, kdo zatím nic nenabízí ani nepoptává, dostanou po přihlášení ukázkový vlastní inzerát se žádostí od souseda a jednu vlastní žádost (`lib/demo-data.ts`).
 
@@ -85,8 +87,8 @@ Role demo účtu je pevná (podle e-mailu), v appce se nemění. **Administrace*
 cp .env.example .env.local   # hodnoty z Neon konzole (Postgres, Auth, Storage)
 npm install
 npm run db:migrate
-npm run dev                  # zaregistrujte demo@, soused@, vlastnik@ a zajemce@ulozny-prostor-demo.cz (heslo = DEMO_PASSWORD)
-npm run db:seed
+npm run db:seed              # demo účty + fiktivní data (na Vercelu samo při buildu)
+npm run dev
 npm test && npm run lint && npm run build
 ```
 
