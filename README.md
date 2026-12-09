@@ -59,6 +59,8 @@ Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
 4. **Rezervace** (`/rezervace/[id]`): domluveno → uskladněno → ukončeno; po ukončení je inzerát znovu aktivní a obě strany se ohodnotí palcem.
 5. **Přehledy:** `/moje-prostory` (vlastník) a `/moje-veci` (nájemce) s měsíční cenou a historií; veřejný profil `/uzivatel/[id]` s počtem úspěšných rezervací.
 
+6. **Zpětná vazba:** tlačítko „Zpětná vazba“ vpravo dole na každé stránce (i bez přihlášení): typ, text s diktováním, nepovinně „Kdo jste“. Přiloží se adresa stránky, verze (commit), účet a role, prohlížeč, okno a poslední chyba z konzole. Ukládá se do tabulky `feedback` a s `FEEDBACK_GITHUB_TOKEN` i jako issue v `FEEDBACK_GITHUB_REPO` se štítkem `ulozny-prostor` (`app/api/feedback`, `lib/feedback.ts`). Otázky ve správnou chvíli (palec + věta, nejvýš jedna za návštěvu): po odeslání žádosti a po vložení inzerátu. Hledání bez výsledku nabídne pole „Co a kde chcete uskladnit?“ → tabulka `demands` (s městem a filtry). Odkaz `?od=jmeno` se uloží do cookie a přidá ke zpětné vazbě i poptávce.
+
 **Soukromí:** přesná adresa a kontakty se čtou jen v `getOwnSpace` (vlastník) a `getBookingForParty` (strany rezervace) v `lib/queries.ts`; veřejné dotazy berou sloupce bez adresy. Zápisy kontrolují vlastníka nebo strany rezervace v `app/actions.ts`. Jednu aktivní rezervaci na prostor hlídá i unikátní index v DB.
 
 ## Struktura
