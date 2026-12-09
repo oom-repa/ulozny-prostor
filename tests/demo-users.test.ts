@@ -24,7 +24,10 @@ test("hash ověří i Better Auth (@better-auth/utils)", async (t) => {
 test("zakládají se všechny demo role i soused ze seedu", () => {
   assert.equal(DEMO_DOMAIN, ACCOUNT_DOMAIN);
   const emails = DEMO_USERS.map((u) => u.email);
-  for (const account of DEMO_ACCOUNTS) assert.ok(emails.includes(account.email), account.email);
+  for (const account of DEMO_ACCOUNTS) {
+    assert.ok(emails.includes(account.email), account.email);
+    assert.equal(DEMO_USERS.find((u) => u.email === account.email)?.name, account.name, "jméno v appce = jméno demo účtu");
+  }
   assert.ok(emails.includes("soused@ulozny-prostor-demo.cz"));
 });
 

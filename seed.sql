@@ -40,8 +40,9 @@ BEGIN
   UPDATE spaces SET status = 'occupied' WHERE id = garage;
 END $$;
 
--- Demo účty rolí (lib/demo-account.ts): vlastník se dvěma inzeráty a čekající žádostí,
--- zájemce s jednou přijatou žádostí (rezervace „domluveno“, vidí adresu a kontakt).
+-- Demo účty rolí (lib/demo-account.ts): vlastnik.vera (Věra Vlastníková) se dvěma inzeráty a čekající žádostí,
+-- zajemce.zdenek (Zdeněk Zájemce) s jednou přijatou žádostí (rezervace „domluveno“, vidí adresu a kontakt).
+-- Provozovatel (login provozovatel) je Dana Demová z prvního bloku.
 -- Zájemce pak může poslat žádost o vlastníkův inzerát a vlastník ji přijmout.
 DO $$
 DECLARE

@@ -69,13 +69,13 @@ Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
 - `lib/demo-users.mjs` + `scripts/seed.mjs` + `seed.sql` – demo účty v Neon Auth, 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace, data demo účtů vlastníka a zájemce; běží samo při produkčním buildu (lokálně `npm run db:seed`)
 - `tests/` – `node --test`
 
-Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně jméno `demo1`–`demo3` a heslo `demo`. Server jméno přeloží na skrytý technický e-mail demo účtu a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`); e-maily uživatel nevidí ani nezadává. Původní `demo` / `demo` funguje dál jako alias provozovatele.
+Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně jméno podle role (např. `vlastnik.vera`) a heslo `demo`. Server jméno přeloží na skrytý technický e-mail demo účtu a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`); e-maily uživatel nevidí ani nezadává. Původní `demo` / `demo` a `demo1`–`demo3` fungují dál jako skryté aliasy (na stránce nejsou).
 
-| Jméno | Role | Data (`seed.sql`) |
-|---|---|---|
-| `demo1` | zájemce | přijatá žádost (rezervace „domluveno“ s adresou a kontakty) |
-| `demo2` | vlastník | dva inzeráty, o sklep žádá soused |
-| `demo3` | provozovatel | `/administrace` |
+| Přihlašovací jméno | Role | Jméno v appce | Data (`seed.sql`) |
+|---|---|---|---|
+| `zajemce.zdenek` | zájemce | Zdeněk Zájemce | přijatá žádost (rezervace „domluveno“ s adresou a kontakty) |
+| `vlastnik.vera` | vlastník | Věra Vlastníková | dva inzeráty, o sklep žádá soused |
+| `provozovatel` | provozovatel | Dana Demová | `/administrace` |
 
 **Demo účty vznikají samy**, bez registrace a ručního seedu (`lib/demo-users.mjs`): uživatel se zapíše přímo do schématu `neon_auth` (Managed Better Auth) s ověřeným e-mailem a účtem `credential` s hashem `DEMO_PASSWORD` ve formátu Better Auth (scrypt, `<salt>:<klíč>`). Děje se to (a) při produkčním buildu (`vercel-build`: migrace → `scripts/seed.mjs` → `next build`), kde se hned potom nahraje i `seed.sql`, a (b) jako pojistka při demo přihlášení, které selže (chybějící účet nebo změněné `DEMO_PASSWORD`). Obojí je idempotentní; chyba seedu build nezastaví.
 

@@ -38,13 +38,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
     <form onSubmit={submit} className="mx-auto mt-16 flex max-w-sm flex-col gap-3 px-4">
       <h1 className="text-2xl font-bold">{mode === "sign-up" ? "Registrace" : "Přihlášení"}</h1>
       {mode === "sign-up" && <input name="name" placeholder="Jméno" required className="input" />}
-      {/* Při přihlášení type="text", aby prošlo i jméno „demo“ (na demo účet ho přeloží server). */}
+      {/* Při přihlášení type="text", aby prošlo i demo jméno (např. vlastnik.vera; na demo účet ho přeloží server). */}
       <input
         name="email"
         type={mode === "sign-up" ? "email" : "text"}
         inputMode="email"
         autoCapitalize="none"
-        placeholder={mode === "sign-up" ? "E-mail" : "E-mail nebo demo1"}
+        placeholder={mode === "sign-up" ? "E-mail" : "E-mail nebo demo jméno"}
         required
         className="input"
       />
@@ -73,7 +73,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         <section className="mt-6 space-y-2 border-t border-stone-200 pt-4">
           <h2 className="font-semibold">Vyzkoušet bez registrace</h2>
           <p className="text-sm text-slate-500">
-            Každá role má vlastní demo účet s fiktivními daty: {DEMO_ACCOUNTS.map((a) => `${a.login} – ${a.role.toLowerCase()}`).join(", ")}. Heslo je vždy demo.
+            Každá role má vlastní demo účet s fiktivními daty: {DEMO_ACCOUNTS.map((a) => `${a.label} – ${a.login}`).join(", ")}. Heslo je vždy demo.
           </p>
           {DEMO_ACCOUNTS.map((account) => (
             <button
@@ -83,9 +83,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               onClick={() => run(account.login, DEMO_LOGIN, "", account.start)}
               className="btn w-full text-left"
             >
-              Vyzkoušet jako {account.role.toLowerCase()}
+              Vyzkoušet jako {account.label[0].toLowerCase() + account.label.slice(1)}
               <span className="block text-xs font-normal text-slate-500">
-                {account.login} – {account.role.toLowerCase()} · {account.description}
+                {account.label} – {account.login} · {account.description}
               </span>
             </button>
           ))}
