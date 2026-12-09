@@ -2,11 +2,14 @@
 
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/access";
+import { currentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { bookingRequests, bookings, profiles, reviews, spacePhotos, spaces } from "@/lib/schema";
-import { isFeature, isSpaceType, nextBookingStatus } from "@/lib/spaces";
+import { REF_COOKIE } from "@/lib/feedback";
+import { bookingRequests, bookings, demands, profiles, reviews, spacePhotos, spaces } from "@/lib/schema";
+import { isFeature, isSpaceType, nextBookingStatus, parseFilters } from "@/lib/spaces";
 import { newPhotoKey, uploadUrl } from "@/lib/storage";
 
 // Zápisy. Oprávnění („RLS“ ze zadání) se kontrolují tady: vlastník mění jen své
@@ -207,4 +210,32 @@ export async function addReview(bookingId: string, form: FormData) {
     })
     .onConflictDoNothing();
   revalidatePath(`/rezervace/${booking.id}`);
+}
+
+// --- Poptávka z hledání bez výsledku ---
+
+/** „Co a kde chcete uskladnit?“ → uložená poptávka s filtry hledání (i bez přihlášení). */
+export async function saveDemand(form: FormData) {
+  const query = text(form, "query");
+  const whatText = text(form, "whatText").slice(0, 1000);
+  const params = new URLSearchParams(query);
+  if (whatText) {
+    const filters = parseFilters(Object.fromEntries(params));
+    const user = await currentUser();
+    await db()
+      .insert(demands)
+      .values({
+        whatText,
+        city: filters.city ?? "",
+        district: filters.district ?? "",
+        type: filters.type ?? null,
+        areaMin: filters.areaMin ?? null,
+        areaMax: filters.areaMax ?? null,
+        priceMax: filters.priceMax ?? null,
+        userId: user?.id ?? null,
+        ref: decodeURIComponent((await cookies()).get(REF_COOKIE)?.value ?? "").slice(0, 100),
+      });
+  }
+  params.set("poptavka", "1");
+  redirect(`/?${params}`);
 }

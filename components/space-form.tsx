@@ -47,7 +47,7 @@ export function SpaceForm({ space, update }: { space?: Space; update?: (form: Fo
           }),
         );
         setProgress("Ukládám inzerát…");
-        router.push(`/prostor/${await createSpace(form)}`);
+        router.push(`/prostor/${await createSpace(form)}?novy=1`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Nepovedlo se");
         setProgress("");

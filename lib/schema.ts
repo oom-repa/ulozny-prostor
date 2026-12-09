@@ -1,5 +1,6 @@
 import { boolean, date, integer, jsonb, numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { BookingStatus, Feature, RequestStatus, SpaceStatus, SpaceType } from "./spaces.ts";
+import type { FeedbackKind } from "./feedback.ts";
 
 // Zrcadlí migrations/*.sql – tabulky se zakládají migracemi, ne Drizzlem.
 
@@ -68,5 +69,39 @@ export const reviews = pgTable("reviews", {
   targetId: text("target_id").notNull(),
   thumbsUp: boolean("thumbs_up").notNull(),
   comment: text("comment").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const feedback = pgTable("feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: text("kind").$type<FeedbackKind>().notNull(),
+  message: text("message").notNull().default(""),
+  question: text("question"),
+  thumbsUp: boolean("thumbs_up"),
+  author: text("author").notNull().default(""),
+  ref: text("ref").notNull().default(""),
+  pageUrl: text("page_url").notNull().default(""),
+  appVersion: text("app_version").notNull().default(""),
+  userId: text("user_id"),
+  userEmail: text("user_email").notNull().default(""),
+  userRole: text("user_role").notNull().default(""),
+  userAgent: text("user_agent").notNull().default(""),
+  viewport: text("viewport").notNull().default(""),
+  consoleError: text("console_error").notNull().default(""),
+  githubIssueUrl: text("github_issue_url"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const demands = pgTable("demands", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  whatText: text("what_text").notNull(),
+  city: text("city").notNull().default(""),
+  district: text("district").notNull().default(""),
+  type: text("type").$type<SpaceType>(),
+  areaMin: numeric("area_min", { mode: "number" }),
+  areaMax: numeric("area_max", { mode: "number" }),
+  priceMax: integer("price_max"),
+  userId: text("user_id"),
+  ref: text("ref").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

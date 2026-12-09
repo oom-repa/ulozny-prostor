@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BookingList } from "@/components/booking-list";
+import { FeedbackQuestionCard } from "@/components/feedback";
 import { requireProfile } from "@/lib/access";
 import { getRenterOverview } from "@/lib/queries";
 import { REQUEST_STATUS, SPACE_TYPES, formatArea, formatCzk, formatDate, formatDuration } from "@/lib/spaces";
@@ -14,6 +15,7 @@ export default async function MyThingsPage({ searchParams }: { searchParams: Pro
     <div>
       <h1 className="h1">Moje uskladněné věci</h1>
       {sent && <p className="mb-4 rounded-md bg-emerald-50 px-3 py-2 text-emerald-900">Žádost odeslána. Vlastník ji teď přijme, nebo odmítne.</p>}
+      {sent && <FeedbackQuestionCard question="po-zadosti" />}
 
       <h2 className="h2">Rezervace</h2>
       {monthly > 0 && <p className="mb-2 text-sm">Platíte celkem: <b>{formatCzk(monthly)} / měs.</b></p>}
