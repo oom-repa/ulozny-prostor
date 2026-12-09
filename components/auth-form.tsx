@@ -3,6 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { DEMO_ACCOUNTS, DEMO_LOGIN } from "@/lib/demo-account";
+
+/** Kam demo účet po přihlášení pošleme, ať hned vidí svou roli. */
+const DEMO_START: Record<string, string> = {
+  "demo-vlastnik": "/moje-prostory",
+  "demo-zajemce": "/moje-veci",
+  [DEMO_LOGIN]: "/administrace",
+};
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
@@ -12,18 +20,20 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    await run(String(form.get("email")), String(form.get("password")), String(form.get("name")));
+  }
+
+  async function run(email: string, password: string, name = "", next = "/") {
     setPending(true);
     setError("");
-    const email = String(form.get("email"));
-    const password = String(form.get("password"));
     try {
       // @neon/auth při chybě (např. špatné heslo) výjimku vyhazuje, jindy ji vrací v `error`.
       const { error } =
         mode === "sign-up"
-          ? await authClient.signUp.email({ email, password, name: String(form.get("name")) })
+          ? await authClient.signUp.email({ email, password, name })
           : await authClient.signIn.email({ email, password });
       if (error) throw error;
-      window.location.replace("/");
+      window.location.replace(next);
     } catch (e) {
       const message = (e as { message?: string } | null)?.message ?? "";
       setError(message === "Invalid email or password" ? "Špatný e-mail nebo heslo" : message || "Nepovedlo se");
@@ -53,7 +63,6 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         required
         className="input"
       />
-      {mode === "sign-in" && <p className="text-sm text-slate-500">Vyzkoušení: jméno demo, heslo demo</p>}
       {error && <p className="text-red-600">{error}</p>}
       <button disabled={pending} className="btn-primary">
         {mode === "sign-up" ? "Zaregistrovat" : "Přihlásit"}
@@ -66,6 +75,26 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         <Link href="/auth/sign-up" className="text-sm text-slate-500">
           Nemám účet – registrace
         </Link>
+      )}
+      {mode === "sign-in" && (
+        <section className="mt-6 space-y-2 border-t border-stone-200 pt-4">
+          <h2 className="font-semibold">Vyzkoušet bez registrace</h2>
+          <p className="text-sm text-slate-500">Každá role má vlastní demo účet s fiktivními daty, heslo je vždy demo.</p>
+          {DEMO_ACCOUNTS.map((account) => (
+            <button
+              key={account.login}
+              type="button"
+              disabled={pending}
+              onClick={() => run(account.login, DEMO_LOGIN, "", DEMO_START[account.login])}
+              className="btn w-full text-left"
+            >
+              Vyzkoušet jako {account.role.toLowerCase()}
+              <span className="block text-xs font-normal text-slate-500">
+                {account.login} / demo · {account.description}
+              </span>
+            </button>
+          ))}
+        </section>
       )}
     </form>
   );

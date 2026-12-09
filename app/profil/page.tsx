@@ -1,13 +1,21 @@
 import Link from "next/link";
 import { saveProfile } from "@/app/actions";
 import { requireProfile } from "@/lib/access";
+import { demoAccountByEmail } from "@/lib/demo-account";
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ ulozeno?: string }> }) {
   const profile = await requireProfile();
   const saved = (await searchParams).ulozeno;
+  const demo = demoAccountByEmail(profile.email);
   return (
     <div className="max-w-md">
       <h1 className="h1">Profil</h1>
+      {demo && (
+        <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Demo účet – role <b>{demo.role}</b> ({demo.description}). Roli demo účtu nelze měnit; jinou roli
+          vyzkoušíte přihlášením za jiný demo účet.
+        </p>
+      )}
       {saved && <p className="mb-3 rounded-md bg-emerald-50 px-3 py-2 text-emerald-900">Uloženo.</p>}
       <form action={saveProfile} className="card space-y-3">
         <label className="label">

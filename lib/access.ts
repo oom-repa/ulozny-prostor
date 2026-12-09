@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { currentUser, requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { demoAccountByEmail } from "@/lib/demo-account";
 import { ensureDemoData } from "@/lib/demo-data";
 import { profiles } from "@/lib/schema";
 
@@ -9,7 +10,8 @@ import { profiles } from "@/lib/schema";
 
 async function ensureProfile(user: { id: string; name: string; email: string }) {
   const profile = await ensureProfileRow(user);
-  await ensureDemoData(user.id); // novému uživateli ukázkový inzerát a žádosti
+  // Novému uživateli ukázkový inzerát a žádosti; demo účty rolí mají vlastní data ze seed.sql.
+  if (!demoAccountByEmail(user.email)) await ensureDemoData(user.id);
   return profile;
 }
 

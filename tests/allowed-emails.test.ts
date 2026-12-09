@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isEmailAllowed } from "../lib/allowed-emails.ts";
-import { DEMO_EMAIL } from "../lib/demo-account.ts";
+import { DEMO_ACCOUNTS, DEMO_EMAIL } from "../lib/demo-account.ts";
 
 test("povolený e-mail i doména, bez ohledu na velikost písmen a mezery", () => {
   const list = " Jan@Firma.cz , @mildblue.cz ";
@@ -20,7 +20,7 @@ test("prázdný nebo chybějící seznam nepovolí nikoho", () => {
   assert.equal(isEmailAllowed("", "@firma.cz"), false);
 });
 
-test("demo účet smí vždy, i bez seznamu", () => {
-  assert.equal(isEmailAllowed(DEMO_EMAIL, undefined), true);
+test("demo účty smí vždy, i bez seznamu", () => {
+  for (const account of DEMO_ACCOUNTS) assert.equal(isEmailAllowed(account.email, undefined), true);
   assert.equal(isEmailAllowed(DEMO_EMAIL.toUpperCase(), "jan@firma.cz"), true);
 });

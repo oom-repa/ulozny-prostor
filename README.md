@@ -64,12 +64,20 @@ Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
 ## Struktura
 
 - `app/` – stránky, server actions (`app/actions.ts`), `app/api/health`
-- `lib/` – `spaces.ts` (číselníky, cena/m², filtry; čistá logika), `queries.ts` (čtení), `access.ts` (profil přihlášeného), `storage.ts` (S3), `schema.ts` (zrcadlí migrace)
+- `lib/` – `spaces.ts` (číselníky, cena/m², filtry; čistá logika), `queries.ts` (čtení), `access.ts` (profil přihlášeného), `demo-account.ts` (demo účty rolí), `operator.ts` (kdo smí do administrace), `storage.ts` (S3), `schema.ts` (zrcadlí migrace)
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); nasazenou migraci needitovat, přidat novou
-- `seed.sql` + `npm run db:seed` – 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace
+- `seed.sql` + `npm run db:seed` – 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace, data demo účtů vlastníka a zájemce
 - `tests/` – `node --test`
 
-Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `demo@ulozny-prostor-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`. Kdo zatím nic nenabízí ani nepoptává, dostane po přihlášení ukázkový vlastní inzerát se žádostí od souseda a jednu vlastní žádost (`lib/demo-data.ts`).
+Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, heslo je vždy `demo`. Server jméno přeloží na demo účet s fiktivními daty (`lib/demo-account.ts`); heslo všech demo účtů je v env `DEMO_PASSWORD`.
+
+| Jméno | Účet | Role a data (`seed.sql`) |
+|---|---|---|
+| `demo-vlastnik` | `vlastnik@ulozny-prostor-demo.cz` | vlastník: dva inzeráty, o sklep žádá soused |
+| `demo-zajemce` | `zajemce@ulozny-prostor-demo.cz` | zájemce: přijatá žádost (rezervace „domluveno“ s adresou a kontakty) |
+| `demo` | `demo@ulozny-prostor-demo.cz` | provozovatel: `/administrace` |
+
+Role demo účtu je pevná (podle e-mailu), v appce se nemění. **Administrace** (`/administrace`) je jen pro čtení: přehled uživatelů, inzerátů, žádostí a rezervací bez adres a kontaktů. Smí do ní demo provozovatel (vidí jen data demo účtů) a e-maily z env `OPERATOR_EMAILS` (vidí vše). Ostatní uživatelé, kdo zatím nic nenabízí ani nepoptává, dostanou po přihlášení ukázkový vlastní inzerát se žádostí od souseda a jednu vlastní žádost (`lib/demo-data.ts`).
 
 ## Spuštění
 
@@ -77,7 +85,7 @@ Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – serve
 cp .env.example .env.local   # hodnoty z Neon konzole (Postgres, Auth, Storage)
 npm install
 npm run db:migrate
-npm run dev                  # zaregistrujte demo@ a soused@ulozny-prostor-demo.cz
+npm run dev                  # zaregistrujte demo@, soused@, vlastnik@ a zajemce@ulozny-prostor-demo.cz (heslo = DEMO_PASSWORD)
 npm run db:seed
 npm test && npm run lint && npm run build
 ```
