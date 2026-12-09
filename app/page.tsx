@@ -1,10 +1,17 @@
 import Link from "next/link";
+import { saveDemand } from "@/app/actions";
 import { SpaceCard } from "@/components/space-card";
 import { activeCities, searchSpaces } from "@/lib/queries";
 import { FEATURES, SPACE_TYPES, parseFilters } from "@/lib/spaces";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[]>> }) {
-  const filters = parseFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  const demandSaved = params.poptavka === "1";
+  // Hledání bez „poptavka“ – pro uložení poptávky a návrat na stejné výsledky.
+  const query = new URLSearchParams(
+    Object.entries(params).flatMap(([k, v]) => (k === "poptavka" ? [] : ([] as string[]).concat(v).map((x) => [k, x]))),
+  ).toString();
   const [results, cities] = await Promise.all([searchSpaces(filters), activeCities()]);
 
   return (
@@ -85,7 +92,28 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
       <p className="muted mb-3">Nalezeno: {results.length}</p>
       {results.length === 0 ? (
-        <p className="card text-center text-stone-600">Nic jsme nenašli. Zkuste uvolnit filtry.</p>
+        <div className="card space-y-3">
+          <p className="text-center text-stone-600">Nic jsme nenašli. Zkuste uvolnit filtry.</p>
+          {demandSaved ? (
+            <p className="rounded-md bg-emerald-50 px-3 py-2 text-center text-emerald-900">
+              Díky, poptávku jsme uložili. Podle ní hledáme, kde chybí nabídka.
+            </p>
+          ) : (
+            <form action={saveDemand} className="mx-auto flex max-w-xl flex-col gap-2 sm:flex-row sm:items-end">
+              <input type="hidden" name="query" value={query} />
+              <label className="label flex-1">
+                Co a kde chcete uskladnit?
+                <input
+                  name="whatText"
+                  required
+                  placeholder={`např. 4 pneumatiky, ${filters.city || "Brno"}${filters.district ? `, ${filters.district}` : ""}`}
+                  className="input"
+                />
+              </label>
+              <button className="btn-primary">Uložit poptávku</button>
+            </form>
+          )}
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((space) => (

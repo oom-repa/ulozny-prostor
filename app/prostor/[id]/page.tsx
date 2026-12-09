@@ -1,14 +1,22 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sendRequest } from "@/app/actions";
+import { FeedbackQuestionCard } from "@/components/feedback";
 import { UserBadge } from "@/components/user-badge";
 import { currentUser } from "@/lib/auth";
 import { getPublicSpace } from "@/lib/queries";
 import { FEATURES, SPACE_STATUS, SPACE_TYPES, formatArea, formatCzk, formatDate, pricePerM2 } from "@/lib/spaces";
 import { photoUrl } from "@/lib/storage";
 
-export default async function SpacePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SpacePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ novy?: string }>;
+}) {
   const { id } = await params;
+  const justCreated = (await searchParams).novy === "1";
   const user = await currentUser();
   const space = await getPublicSpace(id, user?.id);
   if (!space) notFound();
@@ -58,6 +66,7 @@ export default async function SpacePage({ params }: { params: Promise<{ id: stri
       </div>
 
       <aside>
+        {isOwner && justCreated && <FeedbackQuestionCard question="po-inzeratu" />}
         {isOwner ? (
           <div className="card space-y-2">
             <p>Toto je váš inzerát.</p>
