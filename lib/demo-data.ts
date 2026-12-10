@@ -29,7 +29,7 @@ export async function ensureDemoData(userId: string) {
     // Soused žádá o můj sklep (čeká na přijetí).
     await tx.execute(sql`
       INSERT INTO booking_requests (space_id, requester_id, what_text, volume_text, from_date, duration_months, message)
-      VALUES (${spaceId}, ${neighbourId}, '4 zimní pneumatiky', 'cca 1 m³', current_date + 7, 6,
+      VALUES (${spaceId}, ${neighbourId}, '4 letní pneumatiky', 'cca 1 m³', current_date + 7, 6,
         'Dobrý den, potřeboval bych uskladnit letní gumy přes zimu. Klíč si vyzvednu kdykoli.')`);
 
     // Já žádám o sousedův volný prostor.
