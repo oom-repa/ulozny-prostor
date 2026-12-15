@@ -6,11 +6,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/access";
 import { currentUser } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, pool } from "@/lib/db";
+import { resetDemoData } from "@/lib/demo-seed.mjs";
 import { REF_COOKIE } from "@/lib/feedback";
+import { isOperatorEmail } from "@/lib/operator";
 import { bookingRequests, bookings, demands, profiles, reviews, spacePhotos, spaces } from "@/lib/schema";
 import { isFeature, isSpaceType, nextBookingStatus, parseFilters } from "@/lib/spaces";
-import { newPhotoKey, uploadUrl } from "@/lib/storage";
+import { deletePhotos, newPhotoKey, uploadUrl } from "@/lib/storage";
 
 // Zápisy. Oprávnění („RLS“ ze zadání) se kontrolují tady: vlastník mění jen své
 // inzeráty a žádosti o ně, rezervaci posouvají a hodnotí jen její dvě strany.
@@ -238,4 +240,26 @@ export async function saveDemand(form: FormData) {
   }
   params.set("poptavka", "1");
   redirect(`/?${params}`);
+}
+
+// --- Demo data ---
+
+/**
+ * „Přegenerovat demo data“ (jen provozovatel): smaže všechna data demo účtů a nahraje výchozí sadu znovu,
+ * včetně demo účtů všech rolí, s daty relativně k dnešku (lib/demo-seed.mjs). Data skutečných účtů nemění.
+ */
+export async function regenerateDemoData() {
+  const profile = await requireProfile();
+  if (!isOperatorEmail(profile.email, process.env.OPERATOR_EMAILS)) throw new Error("Jen pro provozovatele");
+  const client = await pool().connect();
+  let photoKeys: string[];
+  try {
+    photoKeys = await resetDemoData(client, process.env.DEMO_PASSWORD);
+  } finally {
+    client.release();
+  }
+  // Fotky v Object Storage jsou jen úklid; když se nepovede, demo data jsou i tak v pořádku.
+  if (photoKeys.length) await deletePhotos(photoKeys).catch((error) => console.error("demo data: fotky nesmazány", error));
+  revalidatePath("/", "layout");
+  redirect("/administrace?pregenerovano=1");
 }

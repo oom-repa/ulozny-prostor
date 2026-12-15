@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
+import { currentProfile } from "@/lib/access";
 import { DEMO_ACCOUNTS, DEMO_LOGIN } from "@/lib/demo-account";
+import { isOperatorEmail } from "@/lib/operator";
 
 export const metadata: Metadata = { title: "O tomto demu – Úložný prostor" };
 
@@ -50,7 +53,9 @@ const STEPS = [
   </>,
 ];
 
-export default function AboutDemoPage() {
+export default async function AboutDemoPage() {
+  const profile = await currentProfile();
+  const operator = profile && isOperatorEmail(profile.email, process.env.OPERATOR_EMAILS);
   return (
     <article className="max-w-3xl space-y-6">
       <header>
@@ -103,6 +108,15 @@ export default function AboutDemoPage() {
             <li key={index}>{step}</li>
           ))}
         </ol>
+      </section>
+
+      <section>
+        <h2 className="h2">Vrácení dema do výchozího stavu</h2>
+        <p className="mb-2">
+          Po ukázkách provozovatel tlačítkem <b>Přegenerovat demo data</b> (v Administraci) smaže vše, co demo účty
+          vytvořily nebo změnily, a nahraje výchozí ukázku znovu. Data se vždy vytvoří k dnešnímu dni.
+        </p>
+        {operator && <RegenerateDemoButton />}
       </section>
     </article>
   );

@@ -10,7 +10,7 @@ import { profiles } from "@/lib/schema";
 
 async function ensureProfile(user: { id: string; name: string; email: string }) {
   const profile = await ensureProfileRow(user);
-  // Novému uživateli ukázkový inzerát a žádosti; demo účty rolí mají vlastní data ze seed.sql.
+  // Novému uživateli ukázkový inzerát a žádosti; demo účty rolí mají vlastní data z lib/demo-seed.mjs.
   if (!demoAccountByEmail(user.email)) await ensureDemoData(user.id);
   return profile;
 }

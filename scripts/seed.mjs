@@ -1,8 +1,8 @@
-// Demo účty (neon_auth) + seed.sql (fiktivní data). Běží samo při produkčním buildu (vercel-build,
+// Demo účty (neon_auth) + výchozí fiktivní data (lib/demo-seed.mjs). Běží samo při produkčním buildu (vercel-build,
 // po migracích); idempotentní, jde spustit i ručně: npm run db:seed. Chyba build nezastaví –
 // demo účty se v nejhorším založí při prvním demo přihlášení.
-import { readFile } from "node:fs/promises";
 import pg from "pg";
+import { SEED_SQL } from "../lib/demo-seed.mjs";
 import { ensureDemoUsers } from "../lib/demo-users.mjs";
 
 if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
@@ -19,7 +19,7 @@ try {
   } else {
     console.warn("seed: chybí DEMO_PASSWORD, demo účty se nezakládají");
   }
-  await client.query(await readFile(new URL("../seed.sql", import.meta.url), "utf8"));
+  await client.query(SEED_SQL);
   console.log("seed: hotovo");
 } catch (error) {
   console.error("seed: selhalo (build pokračuje)", error);
