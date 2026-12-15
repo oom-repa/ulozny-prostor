@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/access";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { DEMO_EMAIL } from "@/lib/demo-account";
 import { isOperatorEmail } from "@/lib/operator";
 import { getAdminOverview } from "@/lib/queries";
@@ -15,9 +16,11 @@ import {
 } from "@/lib/spaces";
 
 // Administrace jen pro čtení: provozovatel vidí, co se na platformě děje, ale nic nemění.
+// Jediná akce je „Přegenerovat demo data“ (týká se jen demo účtů, app/actions.ts).
 // Demo provozovatel vidí jen fiktivní data demo účtů (getAdminOverview(true)).
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ pregenerovano?: string }> }) {
+  const regenerated = (await searchParams).pregenerovano === "1";
   const profile = await requireProfile();
   if (!isOperatorEmail(profile.email, process.env.OPERATOR_EMAILS)) notFound();
   const demoOnly = profile.email === DEMO_EMAIL;
@@ -35,10 +38,18 @@ export default async function AdminPage() {
 
   return (
     <div>
-      <h1 className="h1">Administrace</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="h1">Administrace</h1>
+        <RegenerateDemoButton />
+      </div>
+      {regenerated && (
+        <p className="mb-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          Demo data jsou přegenerovaná: výchozí ukázka s daty k dnešku, demo účty všech rolí fungují.
+        </p>
+      )}
       {demoOnly && (
         <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-          Demo provozovatele: vidíte jen fiktivní data demo účtů. Administrace je jen pro čtení.
+          Demo provozovatele: vidíte jen fiktivní data demo účtů. Administrace je jen pro čtení; „Přegenerovat demo data“ vrátí demo do výchozího stavu.
         </p>
       )}
 

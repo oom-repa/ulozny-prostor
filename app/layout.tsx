@@ -26,6 +26,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <Link href="/">Hledat</Link>
             <Link href="/nabidnout">Nabídnout prostor</Link>
+            <Link href="/o-demu" className="text-stone-500">
+              O tomto demu
+            </Link>
             {profile && (
               <>
                 <Link href="/moje-prostory">Moje prostory</Link>

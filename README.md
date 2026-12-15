@@ -51,6 +51,25 @@ Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
 - Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
 - Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
+## Demo
+
+Stejný popis je v appce na stránce **O tomto demu** (`/o-demu`, odkaz v horní liště a na přihlašovací stránce; `app/o-demu/page.tsx`).
+
+**K čemu appka je:** „Airbnb na sklepy“ – lidé nabízejí volný sklep, garáž nebo půdu a jiní v nich můžou uskladnit pneumatiky, krabice nebo kolo. Appka řeší inzerci, hledání a domluvu rezervace; platbu, smlouvu a klíče si strany vyřeší samy.
+
+**Role:** zájemce (`zajemce.zdenek`), vlastník (`vlastnik.vera`), provozovatel (`provozovatel`); heslo vždy `demo`, na přihlašovací stránce tlačítka „Vyzkoušet jako …“.
+
+**Co opravdu funguje:** přihlášení a registrace pro pozvané; inzerát s 1–5 fotkami (opravdu se nahrají); hledání s filtry a řazením podle ceny a ceny za m²; žádost, přijetí a odmítnutí; odkrytí adresy a kontaktů až po přijetí; rezervace domluveno → uskladněno → ukončeno s obsazením prostoru; oboustranné hodnocení a počet úspěšných rezervací na profilu; přehledy „Moje prostory“ a „Moje uskladněné věci“; administrace provozovatele (jen pro čtení) s tlačítkem „Přegenerovat demo data“; zpětná vazba.
+
+**Co je simulované nebo chybí:** všechna data jsou vymyšlená; ukázkový soused Petr Soused je jen v datech a na žádosti neodpovídá; appka neposílá e-maily ani upozornění (vlastník žádost uvidí po přihlášení); platba, smlouva, předání klíčů a pojištění jsou mimo appku; mapa, chat a dostupnost po dnech chybí.
+
+**Ukázka za pět minut:**
+1. „Vyzkoušet jako zájemce Zdeněk“ → „Moje uskladněné věci“ → otevřít rezervaci: po přijetí žádosti je vidět adresa a telefon.
+2. Hledat: Praha, Garáž, řadit podle ceny za m² → inzerát Věry Vlastníkové (Dejvice) → „Mám zájem“ a poslat žádost (adresa v inzerátu není).
+3. Odhlásit, „Vyzkoušet jako vlastnice Věra“ → „Moje prostory“ → přijmout Zdeňkovu žádost; prostor je obsazený.
+4. V rezervaci posunout na uskladněno a ukončeno, ohodnotit palcem; inzerát je znovu aktivní.
+5. „Vyzkoušet jako provozovatelka Dana“ → Administrace: přehled všeho; po ukázce „Přegenerovat demo data“.
+
 ## Jak to funguje
 
 1. **Inzerát** (`/nabidnout`): fotky se zmenší v prohlížeči a nahrají přímo do Object Storage přes presigned URL; server uloží jen jejich klíče.
@@ -68,20 +87,22 @@ Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
 - `app/` – stránky, server actions (`app/actions.ts`), `app/api/health`
 - `lib/` – `spaces.ts` (číselníky, cena/m², filtry; čistá logika), `queries.ts` (čtení), `access.ts` (profil přihlášeného), `demo-account.ts` (demo přihlášení rolí), `demo-users.mjs` (zakládání demo účtů), `operator.ts` (kdo smí do administrace), `storage.ts` (S3), `schema.ts` (zrcadlí migrace)
 - `migrations/NNN_*.sql` + `scripts/migrate.mjs` – migrace (na Vercelu při produkčním buildu); nasazenou migraci needitovat, přidat novou
-- `lib/demo-users.mjs` + `scripts/seed.mjs` + `seed.sql` – demo účty v Neon Auth, 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace, data demo účtů vlastníka a zájemce; běží samo při produkčním buildu (lokálně `npm run db:seed`)
+- `lib/demo-users.mjs` + `scripts/seed.mjs` + `lib/demo-seed.mjs` – demo účty v Neon Auth, 10 fiktivních prostorů ve 3 městech + 1 běžící rezervace, data demo účtů vlastníka a zájemce, vše s daty relativně k dnešku; běží samo při produkčním buildu (lokálně `npm run db:seed`)
 - `tests/` – `node --test`
 
 Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako …“, nebo ručně jméno podle role (např. `vlastnik.vera`) a heslo `demo`. Server jméno přeloží na skrytý technický e-mail demo účtu a heslo z env `DEMO_PASSWORD` (`lib/demo-account.ts`); e-maily uživatel nevidí ani nezadává. Původní `demo` / `demo` a `demo1`–`demo3` fungují dál jako skryté aliasy (na stránce nejsou).
 
-| Přihlašovací jméno | Role | Jméno v appce | Data (`seed.sql`) |
+| Přihlašovací jméno | Role | Jméno v appce | Data (`lib/demo-seed.mjs`) |
 |---|---|---|---|
 | `zajemce.zdenek` | zájemce | Zdeněk Zájemce | přijatá žádost (rezervace „domluveno“ s adresou a kontakty) |
 | `vlastnik.vera` | vlastník | Věra Vlastníková | dva inzeráty, o sklep žádá soused |
 | `provozovatel` | provozovatel | Dana Demová | `/administrace` |
 
-**Demo účty vznikají samy**, bez registrace a ručního seedu (`lib/demo-users.mjs`): uživatel se zapíše přímo do schématu `neon_auth` (Managed Better Auth) s ověřeným e-mailem a účtem `credential` s hashem `DEMO_PASSWORD` ve formátu Better Auth (scrypt, `<salt>:<klíč>`). Děje se to (a) při produkčním buildu (`vercel-build`: migrace → `scripts/seed.mjs` → `next build`), kde se hned potom nahraje i `seed.sql`, a (b) jako pojistka při demo přihlášení, které selže (chybějící účet nebo změněné `DEMO_PASSWORD`). Obojí je idempotentní; chyba seedu build nezastaví.
+**Demo účty vznikají samy**, bez registrace a ručního seedu (`lib/demo-users.mjs`): uživatel se zapíše přímo do schématu `neon_auth` (Managed Better Auth) s ověřeným e-mailem a účtem `credential` s hashem `DEMO_PASSWORD` ve formátu Better Auth (scrypt, `<salt>:<klíč>`). Děje se to (a) při produkčním buildu (`vercel-build`: migrace → `scripts/seed.mjs` → `next build`), kde se hned potom nahraje i výchozí sada z `lib/demo-seed.mjs`, a (b) jako pojistka při demo přihlášení, které selže (chybějící účet nebo změněné `DEMO_PASSWORD`). Obojí je idempotentní; chyba seedu build nezastaví.
 
-Role demo účtu je pevná (podle e-mailu), v appce se nemění. **Administrace** (`/administrace`) je jen pro čtení: přehled uživatelů, inzerátů, žádostí a rezervací bez adres a kontaktů. Smí do ní demo provozovatel (vidí jen data demo účtů) a e-maily z env `OPERATOR_EMAILS` (vidí vše). Ostatní uživatelé, kdo zatím nic nenabízí ani nepoptává, dostanou po přihlášení ukázkový vlastní inzerát se žádostí od souseda a jednu vlastní žádost (`lib/demo-data.ts`).
+**Přegenerovat demo data:** tlačítko v administraci (a pro provozovatele i na `/o-demu`) po potvrzení v jedné transakci smaže všechna data demo účtů (domény `@ulozny-prostor-demo.cz`: inzeráty s fotkami, žádosti, rezervace, hodnocení, profily; cizí prostor obsazený demo rezervací se uvolní), znovu zajistí demo účty všech rolí a nahraje výchozí sadu (`resetDemoData` v `lib/demo-seed.mjs`, akce `regenerateDemoData` v `app/actions.ts`). Fotky smaže i z Object Storage. Data skutečných účtů, zpětná vazba a poptávky zůstávají. Výchozí sada nesmí obsahovat testovací zbytky ani pevná data, hlídá to `tests/demo-seed.test.ts`; automatické testy běží bez databáze (falešné spojení), takže v datech nic nenechávají.
+
+Role demo účtu je pevná (podle e-mailu), v appce se nemění. **Administrace** (`/administrace`) je jen pro čtení (kromě přegenerování demo dat): přehled uživatelů, inzerátů, žádostí a rezervací bez adres a kontaktů. Smí do ní demo provozovatel (vidí jen data demo účtů) a e-maily z env `OPERATOR_EMAILS` (vidí vše). Ostatní uživatelé, kdo zatím nic nenabízí ani nepoptává, dostanou po přihlášení ukázkový vlastní inzerát se žádostí od souseda a jednu vlastní žádost (`lib/demo-data.ts`).
 
 ## Spuštění
 
