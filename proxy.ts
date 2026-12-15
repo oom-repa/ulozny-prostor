@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 
-// Bez přihlášení: hledání, detail inzerátu, veřejný profil a health (přihlašovací stránky a /api/auth jsou veřejné samy).
+// Bez přihlášení: hledání, detail inzerátu, veřejný profil, „O tomto demu“ a health (přihlašovací stránky a /api/auth jsou veřejné samy).
 export default function proxy(request: NextRequest) {
   return auth().middleware({
     loginUrl: "/auth/sign-in",
-    publicRoutes: ["/", "/api/health", "/api/feedback", "/prostor", "/uzivatel", "/api/neon-auth-webhook"],
+    publicRoutes: ["/", "/api/health", "/api/feedback", "/prostor", "/uzivatel", "/o-demu", "/api/neon-auth-webhook"],
   })(request);
 }
 

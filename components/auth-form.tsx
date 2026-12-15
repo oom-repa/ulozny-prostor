@@ -73,7 +73,10 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         <section className="mt-6 space-y-2 border-t border-stone-200 pt-4">
           <h2 className="font-semibold">Vyzkoušet bez registrace</h2>
           <p className="text-sm text-slate-500">
-            Každá role má vlastní demo účet s fiktivními daty: {DEMO_ACCOUNTS.map((a) => `${a.label} – ${a.login}`).join(", ")}. Heslo je vždy demo.
+            Každá role má vlastní demo účet s fiktivními daty: {DEMO_ACCOUNTS.map((a) => `${a.label} – ${a.login}`).join(", ")}. Heslo je vždy demo.{" "}
+            <Link href="/o-demu" className="underline">
+              Co demo umí a jak ho předvést
+            </Link>
           </p>
           {DEMO_ACCOUNTS.map((account) => (
             <button

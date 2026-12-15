@@ -51,6 +51,25 @@ Vlastníci volného prostoru a lidé, kteří potřebují něco uskladnit.
 - Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
 - Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
+## Demo
+
+Stejný popis je v appce na stránce **O tomto demu** (`/o-demu`, odkaz v horní liště a na přihlašovací stránce; `app/o-demu/page.tsx`).
+
+**K čemu appka je:** „Airbnb na sklepy“ – lidé nabízejí volný sklep, garáž nebo půdu a jiní v nich můžou uskladnit pneumatiky, krabice nebo kolo. Appka řeší inzerci, hledání a domluvu rezervace; platbu, smlouvu a klíče si strany vyřeší samy.
+
+**Role:** zájemce (`zajemce.zdenek`), vlastník (`vlastnik.vera`), provozovatel (`provozovatel`); heslo vždy `demo`, na přihlašovací stránce tlačítka „Vyzkoušet jako …“.
+
+**Co opravdu funguje:** přihlášení a registrace pro pozvané; inzerát s 1–5 fotkami (opravdu se nahrají); hledání s filtry a řazením podle ceny a ceny za m²; žádost, přijetí a odmítnutí; odkrytí adresy a kontaktů až po přijetí; rezervace domluveno → uskladněno → ukončeno s obsazením prostoru; oboustranné hodnocení a počet úspěšných rezervací na profilu; přehledy „Moje prostory“ a „Moje uskladněné věci“; administrace provozovatele (jen pro čtení) s tlačítkem „Přegenerovat demo data“; zpětná vazba.
+
+**Co je simulované nebo chybí:** všechna data jsou vymyšlená; ukázkový soused Petr Soused je jen v datech a na žádosti neodpovídá; appka neposílá e-maily ani upozornění (vlastník žádost uvidí po přihlášení); platba, smlouva, předání klíčů a pojištění jsou mimo appku; mapa, chat a dostupnost po dnech chybí.
+
+**Ukázka za pět minut:**
+1. „Vyzkoušet jako zájemce Zdeněk“ → „Moje uskladněné věci“ → otevřít rezervaci: po přijetí žádosti je vidět adresa a telefon.
+2. Hledat: Praha, Garáž, řadit podle ceny za m² → inzerát Věry Vlastníkové (Dejvice) → „Mám zájem“ a poslat žádost (adresa v inzerátu není).
+3. Odhlásit, „Vyzkoušet jako vlastnice Věra“ → „Moje prostory“ → přijmout Zdeňkovu žádost; prostor je obsazený.
+4. V rezervaci posunout na uskladněno a ukončeno, ohodnotit palcem; inzerát je znovu aktivní.
+5. „Vyzkoušet jako provozovatelka Dana“ → Administrace: přehled všeho; po ukázce „Přegenerovat demo data“.
+
 ## Jak to funguje
 
 1. **Inzerát** (`/nabidnout`): fotky se zmenší v prohlížeči a nahrají přímo do Object Storage přes presigned URL; server uloží jen jejich klíče.
