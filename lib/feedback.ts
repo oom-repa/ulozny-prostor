@@ -1,3 +1,5 @@
+import { GITHUB_TIMEOUT_MS } from "./feedback-limit.ts";
+
 // Zpětná vazba: číselníky, kontrola vstupu a text issue. Čistá logika (testy v tests/feedback.test.ts),
 // zápis do DB a odeslání na GitHub dělá app/api/feedback/route.ts.
 
@@ -87,6 +89,7 @@ export async function createFeedbackIssue(input: FeedbackInput, ctx: FeedbackCon
   const repo = process.env.FEEDBACK_GITHUB_REPO || DEFAULT_FEEDBACK_REPO;
   const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
     method: "POST",
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",

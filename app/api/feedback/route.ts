@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { DEMO_EMAIL } from "@/lib/demo-account";
 import { REF_COOKIE, createFeedbackIssue, parseFeedback } from "@/lib/feedback";
 import { feedback } from "@/lib/schema";
+import { takeFeedbackSlot } from "@/lib/feedback-limit";
 
 // Zpětná vazba z tlačítka a z otázek ve správnou chvíli. Funguje i bez přihlášení.
 // Uloží se do tabulky feedback a s tokenem FEEDBACK_GITHUB_TOKEN i jako issue v repu zpětné vazby
@@ -14,6 +15,8 @@ export async function POST(request: Request) {
   if (!input) return Response.json({ ok: false, error: "Napište prosím pár slov." }, { status: 400 });
 
   const user = await currentUser().catch(() => null);
+  const limited = await takeFeedbackSlot(db(), request.headers, user?.id);
+  if (limited) return Response.json({ ok: false, error: limited }, { status: 429 });
   const ctx = {
     ref: decodeURIComponent((await cookies()).get(REF_COOKIE)?.value ?? "").slice(0, 100),
     appVersion: (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "dev",
