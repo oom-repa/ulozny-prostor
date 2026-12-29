@@ -1,5 +1,7 @@
 # Úložný prostor
 
+**Běží na:** https://ulozny-prostor.vercel.app
+
 P2P marketplace na úložný prostor („Airbnb na sklepy“): lidé nabízejí volný sklep, garáž nebo půdu, jiní hledají, kam uskladnit pneumatiky, krabice či kolo. Appka řeší inzerci, hledání a domluvu rezervace; platba, smlouva a klíče jsou offline mezi stranami.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres (Frankfurt) + Drizzle (jen query builder), Neon Auth (Managed Better Auth, e-mail + heslo), Neon Object Storage (privátní bucket, presigned URL). Hosting Vercel (`fra1`), `Dockerfile` jako záložní cesta.
